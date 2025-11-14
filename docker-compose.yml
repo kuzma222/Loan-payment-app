@@ -1,0 +1,25 @@
+services:
+  web:
+    build: .
+    container_name: loan_service_web
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - DJANGO_SETTINGS_MODULE=loan_service.settings
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+
+  redis:
+    image: redis:7-alpine
+    container_name: loan_service_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:

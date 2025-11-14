@@ -1,0 +1,130 @@
+{% extends 'payments/base.html' %}
+
+{% block content %}
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="form-column">
+        <h2 class="form-title">Create a new loan</h2>
+        <form id="loan-create-form" class="card" method="post" action="/api/loans/">
+          <div class="field-row">
+            <label>Amount</label>
+            <input name="amount" type="number" step="0.01" required>
+          </div>
+          <div class="field-row">
+            <label>Start date (DD-MM-YYYY)</label>
+            <input name="loan_start_date" type="text" placeholder="01-01-2025" required>
+          </div>
+          <div class="field-row">
+            <label>Number of payments</label>
+            <input name="number_of_payments" type="number" required>
+          </div>
+          <div class="field-row">
+            <label>Periodicity (e.g. 1m, 15d)</label>
+            <input name="periodicity" type="text" required>
+          </div>
+          <div class="field-row">
+            <label>Interest rate (0.05 = 5%)</label>
+            <input name="interest_rate" type="number" step="0.0001" required>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-primary">Create Loan</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="form-column">
+        <h2 class="form-title">Adjust payment principal</h2>
+        <form id="payment-adjust-form" class="card" method="post">
+          <div class="field-row">
+            <label>Loan</label>
+            <select id="adjust-loan-id" name="loan_id" required>
+              <option value="">Select loan</option>
+              {% for loan in loans %}
+                <option value="{{ loan.id }}">Loan #{{ loan.id }} — {{ loan.amount }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Payment number</label>
+            <input id="adjust-payment-number" name="payment_number" type="number" min="1" required>
+          </div>
+          <div class="field-row">
+            <label>Reduction amount</label>
+            <input id="adjust-reduction" name="reduction_amount" type="number" step="0.01" required>
+          </div>
+          <div class="actions">
+            <button id="adjust-submit" type="submit" class="btn-primary">Adjust Payment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="list-section">
+    <h2>Existing loans</h2>
+    <div class="grid">
+      {% for loan in loans %}
+        <article class="card loan-card">
+          <h3>Loan #{{ loan.id }}</h3>
+          <p>Amount: {{ loan.amount }}</p>
+          <p>Start date: {{ loan.loan_start_date }}</p>
+          <p>Payments: {{ loan.number_of_payments }}</p>
+          <a class="btn-outline" href="/loans/{{ loan.id }}/">View schedule</a>
+        </article>
+      {% empty %}
+        <p>No loans yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <script>
+  (function(){
+    const form = document.getElementById('loan-create-form');
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      const data = new FormData(form);
+      const payload = Object.fromEntries(data.entries());
+      for (const k in payload) {
+        if (k === 'amount' || k === 'interest_rate') payload[k] = parseFloat(payload[k]);
+        if (k === 'number_of_payments') payload[k] = parseInt(payload[k], 10);
+      }
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        location.reload();
+      } else {
+        const err = await res.json();
+        alert(JSON.stringify(err));
+      }
+    });
+    const adjustForm = document.getElementById('payment-adjust-form');
+    adjustForm.addEventListener('submit', async function(e){
+      e.preventDefault();
+      const loanId = document.getElementById('adjust-loan-id').value;
+      const paymentNumber = document.getElementById('adjust-payment-number').value;
+      const reduction = document.getElementById('adjust-reduction').value;
+      if (!loanId || !paymentNumber || !reduction) {
+        alert('Please fill all fields for adjustment');
+        return;
+      }
+      const url = `/api/loans/${loanId}/payments/${paymentNumber}/adjust/`;
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({reduction_amount: parseFloat(reduction)})
+      });
+      if (res.ok) {
+        alert('Payment adjusted');
+        location.reload();
+      } else {
+        const err = await res.json();
+        alert(JSON.stringify(err));
+      }
+    });
+  })();
+  </script>
+
+{% endblock %}

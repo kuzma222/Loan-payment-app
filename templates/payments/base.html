@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loan Payment Service</title>
+    <link rel="stylesheet" href="{% static 'payments/css/styles.css' %}">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-container">
+        <h1 class="brand">Loan Payment Service</h1>
+        <nav class="nav">
+          <a class="nav-link" href="/">Home</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">© 2025 Loan Payment Service</div>
+    </footer>
+  </body>
+</html>

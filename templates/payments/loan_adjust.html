@@ -1,0 +1,51 @@
+{% extends 'payments/base.html' %}
+
+{% block content %}
+  <article class="card">
+    <h2>Adjust Payment for Loan #{{ loan.id }}</h2>
+    <p>Amount: {{ loan.amount }}</p>
+  </article>
+  <div>
+    <h2>Adjustment form</h2>
+    <form id="single-adjust-form" method="post" class="card">
+      <div class="field-row">
+        <label>Payment number</label>
+        <input name="payment_number" type="number" min="1" required>
+      </div>
+      <div class="field-row">
+        <label>Reduction amount</label>
+        <input name="reduction_amount" type="number" step="0.01" required>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Apply adjustment</button>
+      </div>
+    </form>
+  </div>
+  </article>
+
+  <script>
+  (function(){
+    const form = document.getElementById('single-adjust-form');
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      const fd = new FormData(form);
+      const paymentNumber = fd.get('payment_number');
+      const reduction = fd.get('reduction_amount');
+      const url = `/api/loans/{{ loan.id }}/payments/${paymentNumber}/adjust/`;
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({reduction_amount: parseFloat(reduction)})
+      });
+      if (res.ok) {
+        alert('Payment adjusted');
+        location.href = `/loans/{{ loan.id }}/`;
+      } else {
+        const err = await res.json();
+        alert(JSON.stringify(err));
+      }
+    });
+  })();
+  </script>
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'payments/base.html' %}
+
+{% block content %}
+  <article class="card">
+    <h2>Loan #{{ loan.id }} schedule</h2>
+    <p><strong>Amount:</strong> {{ loan.amount }}</p>
+    <p><strong>Start date:</strong> {{ loan.loan_start_date }}</p>
+    <p><strong>Interest rate:</strong> {{ loan.interest_rate }}</p>
+    <p><strong>Periodicity:</strong> {{ loan.periodicity }}</p>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Principal</th>
+          <th>Adjustment</th>
+          <th>Effective Principal</th>
+          <th>Interest</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+          <tr {% if p.is_modified %}class="modified-row"{% endif %}>
+            <td>{{ p.payment_number }}</td>
+            <td>{{ p.payment_date }}</td>
+            <td>{{ p.principal }}</td>
+            <td>{{ p.principal_adjustment|default:"0.00" }}</td>
+            <td><strong>{{ p.effective_principal }}</strong></td>
+            <td>{{ p.interest }}</td>
+            <td><strong>{{ p.effective_principal|add:p.interest }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="actions" style="margin-top: 20px;">
+      <a href="/" class="btn-outline">← Back to list</a>
+    </div>
+  </article>
+
+{% endblock %}
